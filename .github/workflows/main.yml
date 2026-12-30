@@ -1,0 +1,29 @@
+name: Compilar Plugin FacuReportes
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Compilar con Maven
+        run: mvn -B package --file pom.xml
+
+      - name: Subir archivo JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: FacuReportes-JAR
+          path: target/FacuReportes-1.0.jar
