@@ -1,0 +1,23 @@
+# Configuración de FacuReportes v1.0 - FACUMC
+prefix: "&8[&c&lREPORTES&8] &r"
+
+# Motivos que aparecen al presionar TAB en /report <jugador> <motivo>
+motivos-sugeridos:
+  - "Hacks"
+  - "Insultos"
+  - "Spam"
+  - "Bug"
+  - "Griefing"
+
+mensajes:
+  solo-jugadores: "&cEste comando solo lo pueden usar jugadores."
+  sin-permiso: "&cNo tienes permiso para usar este comando."
+  uso-report: "&cUso correcto: /report <jugador> <motivo>"
+  auto-reporte: "&cNo puedes reportarte a ti mismo."
+  reporte-enviado: "&a¡Reporte #%id% enviado al staff! Gracias por ayudar."
+  sin-reportes: "&aNo hay reportes pendientes en el servidor."
+  reportes-limpiados: "&aTodos los reportes han sido eliminados."
+  reporte-borrado: "&aReporte #%id% eliminado."
+  reporte-no-existe: "&cNo existe ningún reporte con el ID #%id%"
+  uso-borrar: "&cUsa: /reportes borrar <id>"
+  subcomando-invalido: "&cSubcomando desconocido. Usa /reportes, /reportes borrar <id> o /reportes limpiar."
