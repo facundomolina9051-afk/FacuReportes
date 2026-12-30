@@ -1,0 +1,21 @@
+name: FacuReportes
+version: '1.0'
+main: cl.facumc.reportes.FacuReportes
+api-version: '1.21'
+author: funicono
+description: Sistema de reportes para jugadores y staff de FACUMC.
+
+commands:
+  report:
+    description: Reporta a un jugador por infringir las reglas.
+    usage: /report <jugador> <motivo>
+    aliases: [reportar]
+  reportes:
+    description: Revisa y gestiona los reportes del servidor.
+    usage: /reportes [borrar <id> | limpiar]
+    permission: facureportes.admin
+
+permissions:
+  facureportes.admin:
+    description: Permite ver y borrar reportes.
+    default: op
