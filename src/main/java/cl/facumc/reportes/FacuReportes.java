@@ -26,10 +26,10 @@ public class FacuReportes extends JavaPlugin implements CommandExecutor, TabComp
 
     private File reportesFile;
     private FileConfiguration reportesConfig;
-    private final String PREFIX = ChatColor.translateAlternateColorCodes('&', "&8[&c&lREPORTES&8] &r");
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
         crearArchivoReportes();
 
         if (getCommand("report") != null) {
@@ -42,6 +42,16 @@ public class FacuReportes extends JavaPlugin implements CommandExecutor, TabComp
         }
 
         getLogger().info("FacuReportes v1.0 activado correctamente!");
+    }
+
+    private String msg(String ruta) {
+        String prefix = getConfig().getString("prefix", "&8[&c&lREPORTES&8] &r");
+        String texto = getConfig().getString("mensajes." + ruta, "");
+        return ChatColor.translateAlternateColorCodes('&', prefix + texto);
+    }
+
+    private String color(String texto) {
+        return ChatColor.translateAlternateColorCodes('&', texto);
     }
 
     private void crearArchivoReportes() {
@@ -71,18 +81,18 @@ public class FacuReportes extends JavaPlugin implements CommandExecutor, TabComp
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (command.getName().equalsIgnoreCase("report")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(PREFIX + ChatColor.RED + "Este comando solo lo pueden usar jugadores.");
+                sender.sendMessage(msg("solo-jugadores"));
                 return true;
             }
 
             if (args.length < 2) {
-                player.sendMessage(PREFIX + ChatColor.RED + "Uso correcto: /report <jugador> <motivo>");
+                player.sendMessage(msg("uso-report"));
                 return true;
             }
 
             String acusado = args[0];
             if (acusado.equalsIgnoreCase(player.getName())) {
-                player.sendMessage(PREFIX + ChatColor.RED + "No puedes reportarte a ti mismo.");
+                player.sendMessage(msg("auto-reporte"));
                 return true;
             }
 
@@ -109,13 +119,14 @@ public class FacuReportes extends JavaPlugin implements CommandExecutor, TabComp
             reportesConfig.set(ruta + ".ubicacion", ubicacion);
             guardarReportes();
 
-            player.sendMessage(PREFIX + ChatColor.GREEN + "¡Reporte #" + siguienteId + " enviado al staff! Gracias por ayudar.");
+            player.sendMessage(msg("reporte-enviado").replace("%id%", String.valueOf(siguienteId)));
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.2f);
 
+            String prefix = color(getConfig().getString("prefix", "&8[&c&lREPORTES&8] &r"));
             for (Player online : Bukkit.getOnlinePlayers()) {
                 if (online.hasPermission("facureportes.admin")) {
                     online.sendMessage("");
-                    online.sendMessage(PREFIX + ChatColor.YELLOW + "¡Nuevo reporte (#" + siguienteId + ")!");
+                    online.sendMessage(prefix + ChatColor.YELLOW + "¡Nuevo reporte (#" + siguienteId + ")!");
                     online.sendMessage(ChatColor.GRAY + "  De: " + ChatColor.WHITE + player.getName() +
                             ChatColor.GRAY + " -> Contra: " + ChatColor.RED + acusado);
                     online.sendMessage(ChatColor.GRAY + "  Motivo: " + ChatColor.YELLOW + motivo);
@@ -127,20 +138,22 @@ public class FacuReportes extends JavaPlugin implements CommandExecutor, TabComp
             return true;
         }
 
-         if (command.getName().equalsIgnoreCase("reportes")) {
+            if (command.getName().equalsIgnoreCase("reportes")) {
             if (!sender.hasPermission("facureportes.admin")) {
-                sender.sendMessage(PREFIX + ChatColor.RED + "No tienes permiso para usar este comando.");
+                sender.sendMessage(msg("sin-permiso"));
                 return true;
             }
+
+            String prefix = color(getConfig().getString("prefix", "&8[&c&lREPORTES&8] &r"));
 
             if (args.length == 0) {
                 ConfigurationSection seccion = reportesConfig.getConfigurationSection("lista");
                 if (seccion == null || seccion.getKeys(false).isEmpty()) {
-                    sender.sendMessage(PREFIX + ChatColor.GREEN + "No hay reportes pendientes en el servidor.");
+                    sender.sendMessage(msg("sin-reportes"));
                     return true;
                 }
 
-                sender.sendMessage(PREFIX + ChatColor.GOLD + "Lista de reportes activos:");
+                sender.sendMessage(prefix + ChatColor.GOLD + "Lista de reportes activos:");
                 for (String id : seccion.getKeys(false)) {
                     String autor = reportesConfig.getString("lista." + id + ".autor");
                     String acusado = reportesConfig.getString("lista." + id + ".acusado");
@@ -159,31 +172,37 @@ public class FacuReportes extends JavaPlugin implements CommandExecutor, TabComp
                 return true;
             }
 
+            if (args[0].equalsIgnoreCase("reload")) {
+                reloadConfig();
+                sender.sendMessage(prefix + ChatColor.GREEN + "Configuración recargada correctamente.");
+                return true;
+            }
+
             if (args[0].equalsIgnoreCase("limpiar")) {
                 reportesConfig.set("lista", null);
                 reportesConfig.set("contador", 0);
                 guardarReportes();
-                sender.sendMessage(PREFIX + ChatColor.GREEN + "Todos los reportes han sido eliminados.");
+                sender.sendMessage(msg("reportes-limpiados"));
                 return true;
             }
 
             if (args[0].equalsIgnoreCase("borrar")) {
                 if (args.length < 2) {
-                    sender.sendMessage(PREFIX + ChatColor.RED + "Usa: /reportes borrar <id>");
+                    sender.sendMessage(msg("uso-borrar"));
                     return true;
                 }
                 String id = args[1];
                 if (!reportesConfig.contains("lista." + id)) {
-                    sender.sendMessage(PREFIX + ChatColor.RED + "No existe ningún reporte con el ID #" + id);
+                    sender.sendMessage(msg("reporte-no-existe").replace("%id%", id));
                     return true;
                 }
                 reportesConfig.set("lista." + id, null);
                 guardarReportes();
-                sender.sendMessage(PREFIX + ChatColor.GREEN + "Reporte #" + id + " eliminado.");
+                sender.sendMessage(msg("reporte-borrado").replace("%id%", id));
                 return true;
             }
 
-            sender.sendMessage(PREFIX + ChatColor.RED + "Subcomando desconocido. Usa /reportes, /reportes borrar <id> o /reportes limpiar.");
+            sender.sendMessage(msg("subcomando-invalido"));
             return true;
         }
 
@@ -197,12 +216,12 @@ public class FacuReportes extends JavaPlugin implements CommandExecutor, TabComp
                 return null;
             }
             if (args.length == 2) {
-                return Arrays.asList("Hacks", "Insultos", "Spam", "Bug", "Griefing");
+                return getConfig().getStringList("motivos-sugeridos");
             }
         }
         if (command.getName().equalsIgnoreCase("reportes") && sender.hasPermission("facureportes.admin")) {
             if (args.length == 1) {
-                return Arrays.asList("borrar", "limpiar");
+                return Arrays.asList("borrar", "limpiar", "reload");
             }
             if (args.length == 2 && args[0].equalsIgnoreCase("borrar")) {
                 ConfigurationSection seccion = reportesConfig.getConfigurationSection("lista");
